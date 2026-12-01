@@ -4,6 +4,7 @@ import type {
   AppData,
   BoxPreviewRequest,
   BoxPreviewResult,
+  BoxPriceItem,
   PriceRefreshProgress,
   PriceRefreshRequest,
   PriceRefreshResult,
@@ -14,6 +15,7 @@ import type {
 export const wujiApi = {
   getData: (): Promise<AppData> => invoke('get_data'),
   getBoxPreview: (request: BoxPreviewRequest): Promise<BoxPreviewResult> => invoke('get_box_preview', { request }),
+  getBoxPrices: (server: string): Promise<BoxPriceItem[]> => invoke('get_box_prices', { request: { server } }),
   refreshPrices: (request: PriceRefreshRequest): Promise<PriceRefreshResult> => invoke('refresh_prices', { request }),
   simulate: (request: SimulationRequest): Promise<SimulationResult> => invoke('simulate', { request }),
   onPriceRefreshProgress: (callback: (progress: PriceRefreshProgress) => void): (() => void) => {

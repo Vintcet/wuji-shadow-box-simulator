@@ -505,6 +505,10 @@ select {
   gap: 14px;
 }
 
+.section-title.section-title-end {
+  justify-content: flex-end;
+}
+
 .switch-control {
   display: inline-flex;
   align-items: center;
@@ -695,6 +699,60 @@ tbody tr:hover {
   color: #887f72;
   font-size: 12px;
   font-weight: 700;
+}
+
+.box-price-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-height: calc(100vh - 300px);
+  overflow: auto;
+}
+
+.box-price-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 132px 168px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 46px;
+  border: 0;
+  border-bottom: 1px solid #eee7da;
+  background: transparent;
+  padding: 7px 14px;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.box-price-row:last-child {
+  border-bottom: 0;
+}
+
+.box-price-row:hover {
+  background: #faf5ec;
+}
+
+.box-price-row .price-stack strong {
+  text-align: right;
+}
+
+.box-item-count {
+  color: #6b665f;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.box-price-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 180px;
+  padding: 0 16px;
+  color: #6b665f;
+  font-size: 14px;
+  text-align: center;
 }
 
 .money {

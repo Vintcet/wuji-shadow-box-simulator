@@ -138,6 +138,18 @@ export interface BoxPreviewResult {
   items: BoxPreviewItem[]
 }
 
+export interface BoxPriceItem {
+  boxName: string
+  itemCount: number
+  itemId: string | null
+  iconUrl: string | null
+  lowestPrice: number | null
+  date: string | null
+  source: PriceSource
+  missing: boolean
+  error?: string | null
+}
+
 export interface SimulationResult {
   boxName: string
   server: string

@@ -104,6 +104,12 @@ struct BoxPreviewRequest {
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
+struct BoxPricesRequest {
+    server: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
 struct PriceRefreshRequest {
     server: String,
     box_name: String,
@@ -192,6 +198,20 @@ struct BoxPreviewResult {
     expected_roi: Option<f64>,
     missing_price_count: usize,
     items: Vec<BoxPreviewItem>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct BoxPriceItem {
+    box_name: String,
+    item_count: usize,
+    item_id: Option<String>,
+    icon_url: Option<String>,
+    lowest_price: Option<i64>,
+    date: Option<String>,
+    source: String,
+    missing: bool,
+    error: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -1224,6 +1244,57 @@ async fn get_box_preview(app: AppHandle, request: BoxPreviewRequest) -> Result<B
 }
 
 #[tauri::command]
+async fn get_box_prices(app: AppHandle, request: BoxPricesRequest) -> Result<Vec<BoxPriceItem>, String> {
+    let dataset = load_loot_dataset(&app)?;
+    let cache = load_price_cache(&app)?;
+    let mut items = Vec::with_capacity(dataset.boxes.len());
+
+    for box_option in &dataset.boxes {
+        let snapshot = match dataset.box_refs.get(&box_option.name) {
+            Some(box_ref) => cache
+                .prices
+                .get(&cache_key(&request.server, box_ref))
+                .cloned()
+                .unwrap_or_else(|| {
+                    snapshot_without_price(
+                        box_ref,
+                        &request.server,
+                        "本地没有价格缓存，请先点击“更新全部价格”",
+                        None,
+                    )
+                }),
+            None => PriceSnapshot {
+                item_id: box_option.item_id.clone(),
+                item_name: box_option.name.clone(),
+                server: request.server.clone(),
+                icon_url: None,
+                lowest_price: None,
+                date: None,
+                updated_at: None,
+                fetched_at: None,
+                sample_size: None,
+                source: "none".to_string(),
+                error: Some("静态表中缺少这个箱子的物品 ID".to_string()),
+            },
+        };
+
+        items.push(BoxPriceItem {
+            box_name: box_option.name.clone(),
+            item_count: box_option.item_count,
+            item_id: snapshot.item_id.clone(),
+            icon_url: snapshot.icon_url.clone(),
+            lowest_price: snapshot.lowest_price,
+            date: snapshot.date.clone(),
+            source: snapshot.source.clone(),
+            missing: snapshot.lowest_price.is_none(),
+            error: snapshot.error.clone(),
+        });
+    }
+
+    Ok(items)
+}
+
+#[tauri::command]
 async fn refresh_prices(app: AppHandle, state: tauri::State<'_, AppState>, request: PriceRefreshRequest) -> Result<PriceRefreshResult, String> {
     let request_id = request.request_id.clone().unwrap_or_else(|| now_millis().to_string());
     let now = now_millis();
@@ -1253,7 +1324,7 @@ async fn refresh_prices(app: AppHandle, state: tauri::State<'_, AppState>, reque
     let result = async {
         let refresh_all = request.scope.as_deref() == Some("all");
         let client = Client::builder()
-            .user_agent("wuji-shadow-box-simulator/0.1.1")
+            .user_agent("wuji-shadow-box-simulator/0.1.2")
             .build()
             .map_err(|error| error.to_string())?;
 
@@ -1616,7 +1687,7 @@ fn main() {
         .manage(AppState {
             last_price_refresh_started_at: Mutex::new(0),
         })
-        .invoke_handler(tauri::generate_handler![get_data, get_box_preview, refresh_prices, simulate])
+        .invoke_handler(tauri::generate_handler![get_data, get_box_preview, get_box_prices, refresh_prices, simulate])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

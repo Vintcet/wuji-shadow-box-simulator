@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { AlertTriangle, BarChart3, Box, Coins, Database, History, Play, RefreshCw, Server, Sparkles, Trash2 } from 'lucide-react'
-import type { AppData, BoxOption, BoxPreviewResult, MissingPriceMode, PriceRefreshProgress, PriceRefreshResult, SimulationResult } from '../../shared/types'
+import type { AppData, BoxOption, BoxPreviewResult, BoxPriceItem, MissingPriceMode, PriceRefreshProgress, PriceRefreshResult, SimulationResult } from '../../shared/types'
 import { wujiApi } from './api'
 import brickIcon from './assets/trade/brick.png'
 import goldIcon from './assets/trade/gold.png'
@@ -11,8 +11,8 @@ const HISTORY_STORAGE_KEY = 'wuji-opening-history'
 const MAX_HISTORY_RECORDS = 20
 const COPPER_PER_GOLD = 10000
 const COPPER_PER_BRICK = 100000000
-const APP_VERSION = 'v0.1.1'
-const APP_RELEASE_DATE = '2026-07-10'
+const APP_VERSION = 'v0.1.2'
+const APP_RELEASE_DATE = '2026-12-01'
 const APP_AUTHOR = '兰舟少住'
 
 interface OpeningHistoryRecord {
@@ -168,6 +168,8 @@ export default function App() {
   const [loading, setLoading] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
   const [aggregateDrawList, setAggregateDrawList] = useState(false)
+  const [boxPrices, setBoxPrices] = useState<BoxPriceItem[]>([])
+  const [boxPricesLoading, setBoxPricesLoading] = useState(false)
 
   useEffect(() => {
     wujiApi
@@ -235,6 +237,37 @@ export default function App() {
       setRefreshProgress(progress)
     })
   }, [])
+
+  useEffect(() => {
+    if (!server) {
+      setBoxPrices([])
+      return
+    }
+
+    let disposed = false
+    setBoxPricesLoading(true)
+    wujiApi
+      .getBoxPrices(server)
+      .then((prices) => {
+        if (!disposed) {
+          setBoxPrices(prices)
+        }
+      })
+      .catch(() => {
+        if (!disposed) {
+          setBoxPrices([])
+        }
+      })
+      .finally(() => {
+        if (!disposed) {
+          setBoxPricesLoading(false)
+        }
+      })
+
+    return () => {
+      disposed = true
+    }
+  }, [server, cacheUpdatedAt])
 
   useEffect(() => {
     if (refreshing) {
@@ -454,12 +487,59 @@ export default function App() {
 
         {!result ? (
           !boxName ? (
-            <section className="empty-state">
-              <div className="empty-icon">
-                <Sparkles size={40} />
+            <section className="box-price-section" aria-label="全部武技图价格">
+              <section className="result-header">
+                <div>
+                  <h2>全部武技图价格</h2>
+                  <p>
+                    {server
+                      ? `${server} · 未开封整图当前最低价，点击任意一张即可查看开图预期收益。`
+                      : '请先在左侧选择区服和图的种类。'}
+                  </p>
+                </div>
+              </section>
+              <div className="table-section">
+                <div className="section-title section-title-end">
+                  <div className="section-actions">
+                    <span>{boxPrices.length} 种 · 当前区服价格</span>
+                  </div>
+                </div>
+                {boxPricesLoading && boxPrices.length === 0 ? (
+                  <div className="box-price-hint">
+                    <RefreshCw size={20} className="spin" />
+                    <span>正在读取价格缓存</span>
+                  </div>
+                ) : boxPrices.length === 0 ? (
+                  <div className="box-price-hint">
+                    <AlertTriangle size={20} />
+                    <span>暂无价格数据，请点击左侧“更新全部价格”。</span>
+                  </div>
+                ) : (
+                  <div className="box-price-list">
+                    {boxPrices.map((box) => (
+                      <button
+                        type="button"
+                        className="box-price-row"
+                        key={box.boxName}
+                        onClick={() => selectBox(box.boxName)}
+                        title={`选择 ${box.boxName}`}
+                      >
+                        <span className="item-name">
+                          {box.iconUrl ? <img src={box.iconUrl} alt="" /> : <span className="icon-fallback" />}
+                          {box.boxName}
+                        </span>
+                        <span className="box-item-count">可开出 {box.itemCount} 种</span>
+                        <span className="price-stack">
+                          <strong>
+                            <Money value={box.lowestPrice} />
+                          </strong>
+                          {box.missing && <span className="price-label">未更新/无价</span>}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
-              <h2>先从左侧选择图的种类</h2>
-              <p>选中后会显示当前区服价格、单次开图预期收益和完整可开出列表。</p>
             </section>
           ) : previewLoading && !preview ? (
             <section className="empty-state">
