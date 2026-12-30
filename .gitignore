@@ -5,3 +5,5 @@ src-tauri/target/
 src-tauri/gen/
 *.log
 ~$*.xlsx
+updater-private.pem
+*.wuji-bak

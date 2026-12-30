@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { AlertTriangle, BarChart3, Box, Coins, Database, History, Play, RefreshCw, Server, Sparkles, Trash2 } from 'lucide-react'
 import type { AppData, BoxOption, BoxPreviewResult, BoxPriceItem, MissingPriceMode, PriceRefreshProgress, PriceRefreshResult, SimulationResult } from '../../shared/types'
 import { wujiApi } from './api'
+import UpdatePanel from './UpdatePanel'
+import { version } from '../../../package.json'
 import brickIcon from './assets/trade/brick.png'
 import goldIcon from './assets/trade/gold.png'
 
@@ -11,8 +13,8 @@ const HISTORY_STORAGE_KEY = 'wuji-opening-history'
 const MAX_HISTORY_RECORDS = 20
 const COPPER_PER_GOLD = 10000
 const COPPER_PER_BRICK = 100000000
-const APP_VERSION = 'v0.1.2'
-const APP_RELEASE_DATE = '2026-12-01'
+const APP_VERSION = `v${version}`
+const APP_RELEASE_DATE = '2026-12-30'
 const APP_AUTHOR = '兰舟少住'
 
 interface OpeningHistoryRecord {
@@ -585,7 +587,7 @@ export default function App() {
                   <h2>
                     {preview.server} · {preview.boxName}
                   </h2>
-                  <p>按所有可开出图等概率计算，列表价格为当前选中服务器的最新最低价。</p>
+                  <p>仅从当期掉落中等概率抽取，按当前区服最新最低价计算税后收益。</p>
                 </div>
               </section>
 
@@ -605,6 +607,7 @@ export default function App() {
                         {item.itemName}
                       </span>
                       <span className="price-stack">
+                        {item.priceLabel && <span className="price-label">{item.priceLabel}</span>}
                         <strong>
                           <Money value={item.netPrice} />
                         </strong>
@@ -780,6 +783,7 @@ export default function App() {
             <span>作者</span>
             <strong>{APP_AUTHOR}</strong>
           </div>
+          <UpdatePanel busy={refreshing || loading} />
         </section>
       </aside>
     </main>

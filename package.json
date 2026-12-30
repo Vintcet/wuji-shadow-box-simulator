@@ -1,6 +1,6 @@
 {
   "name": "wuji-shadow-box-simulator",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": true,
   "description": "JX3 武技殊影图开图模拟器",
   "type": "module",
@@ -11,7 +11,8 @@
     "build": "scripts\\run-tauri-vs.cmd build",
     "preview": "vite preview --config vite.config.ts",
     "tauri": "tauri",
-    "package": "pnpm build"
+    "package": "pnpm build",
+    "release:prepare": "pnpm build && node scripts/prepare-release.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.5.0",

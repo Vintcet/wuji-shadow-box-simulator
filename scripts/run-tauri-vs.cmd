@@ -22,7 +22,7 @@ if /I "%MODE%"=="dev" (
   call pnpm tauri dev
 ) else (
   call pnpm tauri build
-  if errorlevel 1 exit /b %errorlevel%
+  if errorlevel 1 exit /b 1
   call :copy_app_exe_to_root
 )
 exit /b %errorlevel%
@@ -45,5 +45,6 @@ if not exist "%APP_EXE%" (
 )
 
 copy /Y "%APP_EXE%" "%ROOT_EXE%" >nul
+if errorlevel 1 exit /b 1
 echo Copied "wuji-shadow-box-simulator.exe" to project root.
 exit /b 0

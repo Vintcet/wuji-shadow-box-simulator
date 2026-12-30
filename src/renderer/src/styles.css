@@ -240,7 +240,7 @@ select {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-height: min(560px, calc(100vh - 190px));
+  max-height: min(560px, calc(100vh - 256px));
   overflow: auto;
   padding-right: 2px;
 }
@@ -309,7 +309,7 @@ select {
   padding: 10px;
 }
 
-.app-meta div {
+.app-meta > div {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -327,6 +327,96 @@ select {
   font-size: 12px;
   font-weight: 700;
   text-align: right;
+}
+
+.update-controls {
+  margin-top: 6px;
+  border-top: 1px solid #eee7da;
+  padding-top: 9px;
+}
+
+.update-controls label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #5d574f;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.update-controls input {
+  margin: 0;
+  accent-color: #2f6f73;
+}
+
+.update-available {
+  background: #2f6f73;
+  color: white;
+  border-color: #2f6f73;
+}
+
+.update-status {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: #5d574f;
+}
+
+.update-dialog {
+  width: min(440px, 90vw);
+  padding: 24px;
+  border: 1px solid #c9bfad;
+  border-radius: 12px;
+  color: #23211d;
+  background: #fffdf8;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.update-dialog::backdrop {
+  background: rgb(35 33 29 / 38%);
+}
+
+.update-dialog h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.update-kind {
+  margin: 4px 0 16px;
+  color: #6b665f;
+}
+
+.update-notes {
+  max-height: 34vh;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #f4f1ea;
+  padding: 12px;
+  border-radius: 6px;
+}
+
+.update-dialog progress {
+  display: block;
+  width: 100%;
+  accent-color: #2f6f73;
+}
+
+.update-error {
+  overflow-wrap: anywhere;
+  color: #b63f24;
+}
+
+.update-dialog footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.update-dialog button {
+  min-height: 38px;
+  padding: 0 16px;
 }
 
 .source-panel div {

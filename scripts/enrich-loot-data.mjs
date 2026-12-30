@@ -2,6 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { setTimeout as delay } from 'node:timers/promises'
 
 const dataPath = new URL('../src/data/loot-pools.json', import.meta.url)
+const { version } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
 
 function normalizeName(name) {
   return String(name).replace(/\s+/g, '')
@@ -11,7 +12,7 @@ async function fetchJson(url) {
   const response = await fetch(url, {
     headers: {
       accept: 'application/json,text/plain,*/*',
-      'user-agent': 'wuji-shadow-box-simulator-data/0.1.2'
+      'user-agent': `wuji-shadow-box-simulator-data/${version}`
     }
   })
 

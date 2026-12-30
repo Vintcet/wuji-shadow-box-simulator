@@ -1,6 +1,18 @@
 export type PriceSource = 'today' | 'yesterday' | 'latest' | 'history' | 'auction' | 'none'
 export type MissingPriceMode = 'zero' | 'box-cost'
 
+export interface AppUpdate {
+  version: string
+  notes: string
+  size: number
+  installed: boolean
+}
+
+export interface UpdateProgress {
+  route: string
+  percent: number
+}
+
 export interface LootItem {
   boxName: string
   school: string

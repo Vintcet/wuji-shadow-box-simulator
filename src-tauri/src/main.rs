@@ -1,5 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod updater;
+
 use chrono::{DateTime, Duration, Local, NaiveDate, TimeZone, Utc};
 use futures_util::StreamExt;
 use rand::Rng;
@@ -496,6 +498,10 @@ fn load_loot_dataset(app: &AppHandle) -> Result<LootDataset, String> {
     let mut raw = raw_loot_pools()?;
     let overrides = load_loot_overrides(app)?;
     apply_loot_overrides(&mut raw, &overrides);
+    Ok(build_loot_dataset(raw))
+}
+
+fn build_loot_dataset(raw: RawLootPools) -> LootDataset {
     let mut loot_by_box = HashMap::new();
     let mut box_refs = HashMap::new();
 
@@ -539,13 +545,13 @@ fn load_loot_dataset(app: &AppHandle) -> Result<LootDataset, String> {
         })
         .collect();
 
-    Ok(LootDataset {
+    LootDataset {
         source_path: "src/data/loot-pools.json".to_string(),
         loaded_at: raw.enriched_at.unwrap_or_else(iso_now),
         boxes,
         loot_by_box,
         box_refs,
-    })
+    }
 }
 
 fn normalize_name(name: &str) -> String {
@@ -1098,17 +1104,16 @@ fn apply_sale_fee(price: Option<i64>) -> Option<i64> {
     price.map(|price| price * 95 / 100)
 }
 
-async fn get_cached_price(app: &AppHandle, item_ref: &PriceItemRef, server: &str) -> Result<PriceSnapshot, String> {
+fn get_cached_price(cache: &PriceCacheFile, item_ref: &PriceItemRef, server: &str) -> PriceSnapshot {
     if item_ref.item_id.is_none() {
-        return Ok(snapshot_without_price(item_ref, server, "静态表中没有 JX3BOX 物品 ID", None));
+        return snapshot_without_price(item_ref, server, "静态表中没有 JX3BOX 物品 ID", None);
     }
 
-    let cache = load_price_cache(app)?;
-    Ok(cache
+    cache
         .prices
         .get(&cache_key(server, item_ref))
         .cloned()
-        .unwrap_or_else(|| snapshot_without_price(item_ref, server, "本地没有价格缓存，请先点击“更新价格数据”", None)))
+        .unwrap_or_else(|| snapshot_without_price(item_ref, server, "本地没有价格缓存，请先点击“更新全部价格”", None))
 }
 
 #[tauri::command]
@@ -1128,6 +1133,10 @@ async fn get_data(app: AppHandle) -> Result<AppData, String> {
 #[tauri::command]
 async fn get_box_preview(app: AppHandle, request: BoxPreviewRequest) -> Result<BoxPreviewResult, String> {
     let dataset = load_loot_dataset(&app)?;
+    build_preview(&dataset, &load_price_cache(&app)?, request)
+}
+
+fn build_preview(dataset: &LootDataset, cache: &PriceCacheFile, request: BoxPreviewRequest) -> Result<BoxPreviewResult, String> {
     let loot_pool = dataset
         .loot_by_box
         .get(&request.box_name)
@@ -1137,11 +1146,11 @@ async fn get_box_preview(app: AppHandle, request: BoxPreviewRequest) -> Result<B
         .box_refs
         .get(&request.box_name)
         .ok_or_else(|| format!("找不到箱子池子：{}", request.box_name))?;
-    let refs = get_refs_for_box(&dataset, &request.box_name)?;
+    let refs = get_refs_for_box(dataset, &request.box_name)?;
     let mut snapshot_by_key = HashMap::new();
 
     for item_ref in &refs {
-        let snapshot = get_cached_price(&app, item_ref, &request.server).await?;
+        let snapshot = get_cached_price(cache, item_ref, &request.server);
         snapshot_by_key.insert(item_ref.item_id.clone().unwrap_or_else(|| normalize_name(&item_ref.item_name)), snapshot);
     }
 
@@ -1170,37 +1179,19 @@ async fn get_box_preview(app: AppHandle, request: BoxPreviewRequest) -> Result<B
                 missing_item_names.insert(item.item_name.clone());
             }
 
-            let (net_price, price_label, date, icon_url) = if lowest_price.is_some() {
+            let icon_url = snapshot
+                .and_then(|snapshot| snapshot.icon_url.clone())
+                .or_else(|| icon_url_from_icon_id(item.icon_id));
+            let (net_price, price_label, date) = if lowest_price.is_some() {
                 let date = snapshot.and_then(|snapshot| snapshot.date.clone());
                 if let Some(date_value) = date.clone() {
                     data_dates.insert(date_value);
                 }
-                (
-                    apply_sale_fee(lowest_price),
-                    None,
-                    date,
-                    snapshot
-                        .and_then(|snapshot| snapshot.icon_url.clone())
-                        .or_else(|| icon_url_from_icon_id(item.icon_id)),
-                )
+                (apply_sale_fee(lowest_price), None, date)
             } else if use_box_cost_for_missing {
-                (
-                    box_unit_cost,
-                    Some("按成本计入".to_string()),
-                    box_price.date.clone(),
-                    snapshot
-                        .and_then(|snapshot| snapshot.icon_url.clone())
-                        .or_else(|| icon_url_from_icon_id(item.icon_id)),
-                )
+                (box_unit_cost, Some("按成本计入".to_string()), box_price.date.clone())
             } else {
-                (
-                    Some(0),
-                    Some("按0计入".to_string()),
-                    None,
-                    snapshot
-                        .and_then(|snapshot| snapshot.icon_url.clone())
-                        .or_else(|| icon_url_from_icon_id(item.icon_id)),
-                )
+                (Some(0), Some("按0计入".to_string()), None)
             };
 
             BoxPreviewItem {
@@ -1315,7 +1306,7 @@ async fn refresh_prices(app: AppHandle, state: tauri::State<'_, AppState>, reque
                     "cooldownRemainingMs": cooldown_remaining
                 }),
             );
-            return Err(format!("更新价格太频繁，请 {} 秒后再试。", (cooldown_remaining + 999) / 1000));
+            return Err(format!("更新价格太频繁，请 {} 秒后再试。", cooldown_remaining.div_ceil(1000)));
         }
         *last_started_at = now;
     }
@@ -1324,7 +1315,7 @@ async fn refresh_prices(app: AppHandle, state: tauri::State<'_, AppState>, reque
     let result = async {
         let refresh_all = request.scope.as_deref() == Some("all");
         let client = Client::builder()
-            .user_agent("wuji-shadow-box-simulator/0.1.2")
+            .user_agent(concat!("wuji-shadow-box-simulator/", env!("CARGO_PKG_VERSION")))
             .build()
             .map_err(|error| error.to_string())?;
 
@@ -1510,161 +1501,13 @@ async fn refresh_prices(app: AppHandle, state: tauri::State<'_, AppState>, reque
 async fn simulate(app: AppHandle, request: SimulationRequest) -> Result<SimulationResult, String> {
     let started_at = now_millis();
     let count = request.count.clamp(1, SIMULATION_MAX_COUNT);
-    let result = async {
-        let dataset = load_loot_dataset(&app)?;
-        let loot_pool = dataset
-            .loot_by_box
-            .get(&request.box_name)
-            .filter(|items| !items.is_empty())
-            .ok_or_else(|| format!("找不到箱子池子：{}", request.box_name))?;
-        let box_ref = dataset
-            .box_refs
-            .get(&request.box_name)
-            .ok_or_else(|| format!("找不到箱子池子：{}", request.box_name))?;
-        let refs = get_refs_for_box(&dataset, &request.box_name)?;
-        let mut snapshot_by_key = HashMap::new();
-
-        for item_ref in &refs {
-            let snapshot = get_cached_price(&app, item_ref, &request.server).await?;
-            snapshot_by_key.insert(item_ref.item_id.clone().unwrap_or_else(|| normalize_name(&item_ref.item_name)), snapshot);
-        }
-
-        let box_key = box_ref.item_id.clone().unwrap_or_else(|| normalize_name(&box_ref.item_name));
-        let box_price = snapshot_by_key
-            .get(&box_key)
-            .cloned()
-            .unwrap_or_else(|| snapshot_without_price(box_ref, &request.server, "本地没有价格缓存", None));
-        let box_unit_cost = box_price.lowest_price;
-        let use_box_cost_for_missing = request.missing_price_mode == "box-cost";
-
-        let mut rng = rand::thread_rng();
-        let draws = (0..count as usize)
-            .map(|draw_index| {
-                let item = &loot_pool[rng.gen_range(0..loot_pool.len())];
-                let key = item.item_id.clone().unwrap_or_else(|| normalize_name(&item.item_name));
-                let price = snapshot_by_key.get(&key);
-                let lowest_price = price.and_then(|snapshot| snapshot.lowest_price);
-                let (final_price, final_net_price, price_label, final_date, icon_url) = if lowest_price.is_some() {
-                    (
-                        lowest_price,
-                        apply_sale_fee(lowest_price),
-                        None,
-                        price.and_then(|snapshot| snapshot.date.clone()),
-                        price
-                            .and_then(|snapshot| snapshot.icon_url.clone())
-                            .or_else(|| icon_url_from_icon_id(item.icon_id)),
-                    )
-                } else if use_box_cost_for_missing {
-                    (
-                        box_unit_cost,
-                        box_unit_cost,
-                        Some("成本价".to_string()),
-                        box_price.date.clone(),
-                        box_price.icon_url.clone(),
-                    )
-                } else {
-                    (
-                        Some(0),
-                        Some(0),
-                        None,
-                        None,
-                        price
-                            .and_then(|snapshot| snapshot.icon_url.clone())
-                            .or_else(|| icon_url_from_icon_id(item.icon_id)),
-                    )
-                };
-
-                DrawResult {
-                    index: draw_index + 1,
-                    item_name: item.item_name.clone(),
-                    school: item.school.clone(),
-                    icon_url,
-                    price: final_price,
-                    net_price: final_net_price,
-                    price_label,
-                    missing_price: lowest_price.is_none(),
-                    date: final_date,
-                }
-            })
-            .collect::<Vec<_>>();
-
-        let mut aggregate: HashMap<String, AggregatedResult> = HashMap::new();
-        for draw in &draws {
-            let key = normalize_name(&draw.item_name);
-            aggregate
-                .entry(key)
-                .and_modify(|item| item.count += 1)
-                .or_insert_with(|| AggregatedResult {
-                    item_name: draw.item_name.clone(),
-                    school: draw.school.clone(),
-                    icon_url: draw.icon_url.clone(),
-                    count: 1,
-                    unit_price: draw.price,
-                    unit_net_price: draw.net_price,
-                    subtotal: None,
-                    date: draw.date.clone(),
-                });
-        }
-
-        let mut items = aggregate
-            .into_values()
-            .map(|mut item| {
-                item.subtotal = item.unit_net_price.map(|price| price * item.count as i64);
-                item
-            })
-            .collect::<Vec<_>>();
-        items.sort_by(|left, right| right.subtotal.unwrap_or(0).cmp(&left.subtotal.unwrap_or(0)));
-
-        let gross_value = draws.iter().map(|item| item.price.unwrap_or(0)).sum::<i64>();
-        let total_value = draws.iter().map(|item| item.net_price.unwrap_or(0)).sum::<i64>();
-        let sale_fee = gross_value - total_value;
-        let total_cost = box_unit_cost.map(|price| price * count);
-        let profit = total_cost.map(|cost| total_value - cost);
-        let roi = match (profit, total_cost) {
-            (Some(profit), Some(cost)) if cost != 0 => Some(profit as f64 / cost as f64),
-            _ => None,
-        };
-        let missing_items = draws
-            .iter()
-            .filter(|item| item.missing_price)
-            .map(|item| item.item_name.clone())
-            .collect::<HashSet<_>>()
-            .into_iter()
-            .collect::<Vec<_>>();
-        let mut data_dates = HashSet::new();
-        if let Some(date) = box_price.date.clone() {
-            data_dates.insert(date);
-        }
-        for item in &items {
-            if let Some(date) = item.date.clone() {
-                data_dates.insert(date);
-            }
-        }
-        let mut data_dates = data_dates.into_iter().collect::<Vec<_>>();
-        data_dates.sort();
-
-        Ok(SimulationResult {
-            box_name: request.box_name.clone(),
-            server: request.server.clone(),
-            count,
-            data_dates,
-            price_basis: "lowest".to_string(),
-            box_price,
-            box_unit_cost,
-            total_cost,
-            gross_value,
-            sale_fee,
-            sale_fee_rate: SALE_FEE_RATE,
-            total_value,
-            profit,
-            roi,
-            missing_price_count: missing_items.len(),
-            missing_items,
-            items,
-            draws,
-        })
-    }
-    .await;
+    let result = get_box_preview(app, BoxPreviewRequest {
+        server: request.server.clone(),
+        box_name: request.box_name.clone(),
+        missing_price_mode: request.missing_price_mode,
+    })
+    .await
+    .map(|preview| simulate_preview(preview, count));
 
     if let Err(error) = &result {
         write_app_log(
@@ -1682,12 +1525,243 @@ async fn simulate(app: AppHandle, request: SimulationRequest) -> Result<Simulati
     result
 }
 
+// Sample the exact pool and per-item prices used for the expectation, including missing quotes.
+fn simulate_preview(preview: BoxPreviewResult, count: i64) -> SimulationResult {
+    let box_price = preview.box_price;
+    let box_unit_cost = preview.box_unit_cost;
+    let mut rng = rand::thread_rng();
+    let draws = (0..count as usize)
+        .map(|draw_index| {
+            let item = &preview.items[rng.gen_range(0..preview.items.len())];
+            DrawResult {
+                index: draw_index + 1,
+                item_name: item.item_name.clone(),
+                school: item.school.clone(),
+                icon_url: item.icon_url.clone(),
+                // Missing prices are already net of fees in either fallback mode.
+                price: item.price.or(item.net_price),
+                net_price: item.net_price,
+                price_label: item.price_label.clone(),
+                missing_price: item.missing_price,
+                date: item.date.clone(),
+            }
+        })
+        .collect::<Vec<_>>();
+
+    let mut aggregate: HashMap<String, AggregatedResult> = HashMap::new();
+    for draw in &draws {
+        let key = normalize_name(&draw.item_name);
+        aggregate
+            .entry(key)
+            .and_modify(|item| item.count += 1)
+            .or_insert_with(|| AggregatedResult {
+                item_name: draw.item_name.clone(),
+                school: draw.school.clone(),
+                icon_url: draw.icon_url.clone(),
+                count: 1,
+                unit_price: draw.price,
+                unit_net_price: draw.net_price,
+                subtotal: None,
+                date: draw.date.clone(),
+            });
+    }
+
+    let mut items = aggregate
+        .into_values()
+        .map(|mut item| {
+            item.subtotal = item.unit_net_price.map(|price| price * item.count as i64);
+            item
+        })
+        .collect::<Vec<_>>();
+    items.sort_by(|left, right| right.subtotal.unwrap_or(0).cmp(&left.subtotal.unwrap_or(0)));
+
+    let gross_value = draws.iter().map(|item| item.price.unwrap_or(0)).sum::<i64>();
+    let total_value = draws.iter().map(|item| item.net_price.unwrap_or(0)).sum::<i64>();
+    let sale_fee = gross_value - total_value;
+    let total_cost = box_unit_cost.map(|price| price * count);
+    let profit = total_cost.map(|cost| total_value - cost);
+    let roi = match (profit, total_cost) {
+        (Some(profit), Some(cost)) if cost != 0 => Some(profit as f64 / cost as f64),
+        _ => None,
+    };
+    let missing_items = draws
+        .iter()
+        .filter(|item| item.missing_price)
+        .map(|item| item.item_name.clone())
+        .collect::<HashSet<_>>()
+        .into_iter()
+        .collect::<Vec<_>>();
+    let mut data_dates = HashSet::new();
+    if let Some(date) = box_price.date.clone() {
+        data_dates.insert(date);
+    }
+    for item in &items {
+        if let Some(date) = item.date.clone() {
+            data_dates.insert(date);
+        }
+    }
+    let mut data_dates = data_dates.into_iter().collect::<Vec<_>>();
+    data_dates.sort();
+
+    SimulationResult {
+        box_name: preview.box_name,
+        server: preview.server,
+        count,
+        data_dates,
+        price_basis: "lowest".to_string(),
+        box_price,
+        box_unit_cost,
+        total_cost,
+        gross_value,
+        sale_fee,
+        sale_fee_rate: SALE_FEE_RATE,
+        total_value,
+        profit,
+        roi,
+        missing_price_count: missing_items.len(),
+        missing_items,
+        items,
+        draws,
+    }
+}
+
 fn main() {
     tauri::Builder::default()
+        .manage(updater::UpdateState::default())
+        .setup(|app| {
+            updater::clean_installer(app.handle());
+            Ok(())
+        })
         .manage(AppState {
             last_price_refresh_started_at: Mutex::new(0),
         })
-        .invoke_handler(tauri::generate_handler![get_data, get_box_preview, get_box_prices, refresh_prices, simulate])
+        .invoke_handler(tauri::generate_handler![
+            get_data, get_box_preview, get_box_prices, refresh_prices, simulate,
+            updater::check_update, updater::install_update, updater::cancel_update
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const EIGHT: &str = "武技殊影图·捌";
+    const NINE: &str = "武技殊影图·玖";
+
+    #[test]
+    #[ignore = "set WUJI_TEST_PRICE_CACHE to an existing cache copy"]
+    fn check_cached_prices_and_draws() {
+        let dataset = build_loot_dataset(raw_loot_pools().unwrap());
+        let file = fs::read(std::env::var("WUJI_TEST_PRICE_CACHE").unwrap()).unwrap();
+        let cache: PriceCacheFile = serde_json::from_slice(&file).unwrap();
+        let mut checked = 0;
+        for server in get_all_servers() {
+            for option in &dataset.boxes {
+                let name = &option.name;
+                let price = |id: &Option<String>| cache.prices
+                    .get(&format!("{}::{}", server, id.as_deref().unwrap()))
+                    .and_then(|p| p.lowest_price);
+                let cost = price(&option.item_id);
+                for mode in ["zero", "box-cost"] {
+                    let preview = build_preview(&dataset, &cache, BoxPreviewRequest {
+                        server: server.clone(), box_name: name.clone(), missing_price_mode: mode.into(),
+                    }).unwrap();
+                    assert_eq!(preview.box_unit_cost, cost);
+                    assert_eq!(preview.items.len(), option.item_count);
+                    let mut total = 0;
+                    for (item, raw) in preview.items.iter().zip(&dataset.loot_by_box[name]) {
+                        let quote = price(&raw.item_id);
+                        let net = quote.map(|p| p * 95 / 100).or(if mode == "zero" { Some(0) } else { cost });
+                        assert_eq!(item.price, quote);
+                        assert_eq!(item.net_price, net);
+                        assert_eq!(item.icon_url, icon_url_from_icon_id(raw.icon_id));
+                        total += net.unwrap_or(0);
+                    }
+                    assert_eq!(preview.expected_value, (total as f64 / option.item_count as f64).round() as i64);
+                    let result = simulate_preview(preview.clone(), 999);
+                    assert_eq!(result.total_cost, cost.map(|p| p * 999));
+                    assert_eq!(result.items.iter().map(|i| i.count).sum::<usize>(), 999);
+                    assert_eq!(result.items.iter().filter_map(|i| i.subtotal).sum::<i64>(), result.total_value);
+                    assert_eq!(result.profit, result.total_cost.map(|c| result.total_value - c));
+                    for draw in &result.draws {
+                        let item = preview.items.iter().find(|i| i.item_name == draw.item_name).unwrap();
+                        assert_eq!(draw.net_price, item.net_price);
+                        assert_eq!(draw.icon_url, item.icon_url);
+                        assert_eq!(draw.school, item.school);
+                    }
+                    checked += result.draws.len();
+                }
+            }
+        }
+        println!("Verified {checked} draws against cached prices");
+    }
+
+    #[test]
+    fn preview_and_draws_preserve_period_cost_and_loot_icon_without_quotes() {
+        let dataset = build_loot_dataset(raw_loot_pools().unwrap());
+        let mut cache = PriceCacheFile { version: 1, updated_at: None, prices: HashMap::new() };
+        for (name, cost) in [(EIGHT, 120), (NINE, 950)] {
+            let item_ref = &dataset.box_refs[name];
+            let mut price = snapshot_without_price(item_ref, "梦江南", "", None);
+            price.lowest_price = Some(cost);
+            cache.prices.insert(cache_key("梦江南", item_ref), price);
+        }
+        for (name, cost) in [(EIGHT, 120), (NINE, 950)] {
+            let pool = &dataset.loot_by_box[name];
+            for (mode, expected) in [("zero", 0), ("box-cost", cost)] {
+                let preview = build_preview(&dataset, &cache, BoxPreviewRequest {
+                    server: "梦江南".into(), box_name: name.into(), missing_price_mode: mode.into(),
+                }).unwrap();
+                assert_eq!(preview.expected_value, expected);
+                assert_eq!(preview.missing_price_count, pool.len());
+                let result = simulate_preview(preview, 999);
+                assert_eq!(result.total_cost, Some(cost * 999));
+                assert_eq!(result.total_value, expected * 999);
+                assert_eq!(result.sale_fee, 0);
+                for draw in result.draws {
+                    let original = pool.iter().find(|item| item.item_name == draw.item_name).unwrap();
+                    assert_eq!(draw.icon_url, icon_url_from_icon_id(original.icon_id));
+                    assert_eq!(draw.net_price, Some(expected));
+                    assert!(draw.missing_price);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn series_eight_and_nine_have_separate_drops() {
+        let dataset = build_loot_dataset(raw_loot_pools().unwrap());
+        let eight = &dataset.loot_by_box[EIGHT];
+        let nine = &dataset.loot_by_box[NINE];
+        assert_eq!(eight.len(), 23);
+        assert_eq!(nine.len(), 25);
+        assert_eq!(nine.iter().map(|item| &item.school).collect::<HashSet<_>>().len(), 20);
+
+        let ids = |items: &[LootItem]| {
+            items.iter().map(|item| item.item_id.clone().unwrap()).collect::<HashSet<_>>()
+        };
+        let expected: HashSet<_> = (91138..=91162).map(|id| format!("5_{id}")).collect();
+        assert_eq!(ids(nine), expected);
+        assert!(ids(eight).is_disjoint(&expected));
+    }
+
+    #[test]
+    fn price_refresh_includes_each_box_and_its_own_drops() {
+        let dataset = build_loot_dataset(raw_loot_pools().unwrap());
+        let all = get_refs_for_all_boxes(&dataset);
+        for (name, id, count) in [(EIGHT, "5_87724", 23), (NINE, "5_91780", 25)] {
+            let option = dataset.boxes.iter().find(|item| item.name == name).unwrap();
+            assert_eq!(option.item_count, count);
+            let refs = get_refs_for_box(&dataset, name).unwrap();
+            assert_eq!(refs.len(), count + 1);
+            assert_eq!(refs[0].item_id.as_deref(), Some(id));
+            for item in refs {
+                assert!(item.item_id.is_some() && item.icon_id.is_some());
+                assert_eq!(item.jx3box_name.as_ref(), Some(&item.item_name));
+                assert_eq!(all.iter().filter(|r| r.item_id == item.item_id).count(), 1);
+            }
+        }
+    }
 }

@@ -1322,215 +1322,449 @@
           "school": "少林",
           "shortName": "锻骨诀·梵轮",
           "itemName": "武技殊影图·锻骨诀·梵轮",
-          "itemId": null,
-          "iconId": null,
-          "jx3boxName": null,
-          "missing": true
+          "itemId": "5_87698",
+          "iconId": 27659,
+          "jx3boxName": "武技殊影图·锻骨诀·梵轮",
+          "missing": false
         },
         {
           "school": "万花",
           "shortName": "兰摧玉折·芳翳",
           "itemName": "武技殊影图·兰摧玉折·芳翳",
-          "itemId": null,
-          "iconId": null,
-          "jx3boxName": null,
-          "missing": true
+          "itemId": "5_87699",
+          "iconId": 27663,
+          "jx3boxName": "武技殊影图·兰摧玉折·芳翳",
+          "missing": false
         },
         {
           "school": "万花",
           "shortName": "彼针·花渡",
           "itemName": "武技殊影图·彼针·花渡",
-          "itemId": null,
-          "iconId": null,
-          "jx3boxName": null,
-          "missing": true
+          "itemId": "5_87684",
+          "iconId": 27662,
+          "jx3boxName": "武技殊影图·彼针·花渡",
+          "missing": false
         },
         {
           "school": "天策",
           "shortName": "穿云·骁锋",
           "itemName": "武技殊影图·穿云·骁锋",
-          "itemId": null,
-          "iconId": null,
-          "jx3boxName": null,
-          "missing": true
+          "itemId": "5_87448",
+          "iconId": 27661,
+          "jx3boxName": "武技殊影图·穿云·骁锋",
+          "missing": false
         },
         {
           "school": "纯阳",
           "shortName": "生太极·环中",
           "itemName": "武技殊影图·生太极·环中",
-          "itemId": null,
-          "iconId": null,
-          "jx3boxName": null,
-          "missing": true
+          "itemId": "5_87452",
+          "iconId": 27650,
+          "jx3boxName": "武技殊影图·生太极·环中",
+          "missing": false
         },
         {
           "school": "七秀",
           "shortName": "繁音急节·绡跃",
           "itemName": "武技殊影图·繁音急节·绡跃",
-          "itemId": null,
-          "iconId": null,
-          "jx3boxName": null,
-          "missing": true
+          "itemId": "5_87683",
+          "iconId": 27658,
+          "jx3boxName": "武技殊影图·繁音急节·绡跃",
+          "missing": false
         },
         {
           "school": "藏剑",
           "shortName": "峰插云景·春霁明",
           "itemName": "武技殊影图·峰插云景·春霁明",
-          "itemId": null,
-          "iconId": null,
-          "jx3boxName": null,
-          "missing": true
+          "itemId": "5_87449",
+          "iconId": 27648,
+          "jx3boxName": "武技殊影图·峰插云景·春霁明",
+          "missing": false
         },
         {
           "school": "五毒",
           "shortName": "灵蛊·栩梦",
           "itemName": "武技殊影图·灵蛊·栩梦",
-          "itemId": null,
-          "iconId": null,
-          "jx3boxName": null,
-          "missing": true
+          "itemId": "5_87445",
+          "iconId": 27665,
+          "jx3boxName": "武技殊影图·灵蛊·栩梦",
+          "missing": false
         },
         {
           "school": "唐门",
           "shortName": "心无旁骛·潜策",
           "itemName": "武技殊影图·心无旁骛·潜策",
-          "itemId": null,
-          "iconId": null,
-          "jx3boxName": null,
-          "missing": true
+          "itemId": "5_87446",
+          "iconId": 27660,
+          "jx3boxName": "武技殊影图·心无旁骛·潜策",
+          "missing": false
         },
         {
           "school": "明教",
           "shortName": "驱夜断愁·孤曜",
           "itemName": "武技殊影图·驱夜断愁·孤曜",
-          "itemId": null,
-          "iconId": null,
-          "jx3boxName": null,
-          "missing": true
+          "itemId": "5_87694",
+          "iconId": 27656,
+          "jx3boxName": "武技殊影图·驱夜断愁·孤曜",
+          "missing": false
         },
         {
           "school": "明教",
           "shortName": "戒火斩·炽耀",
           "itemName": "武技殊影图·戒火斩·炽耀",
-          "itemId": null,
-          "iconId": null,
-          "jx3boxName": null,
-          "missing": true
+          "itemId": "5_87695",
+          "iconId": 27655,
+          "jx3boxName": "武技殊影图·戒火斩·炽耀",
+          "missing": false
         },
         {
           "school": "丐帮",
           "shortName": "断江流·酣浪",
           "itemName": "武技殊影图·断江流·酣浪",
-          "itemId": null,
-          "iconId": null,
-          "jx3boxName": null,
-          "missing": true
+          "itemId": "5_87450",
+          "iconId": 27653,
+          "jx3boxName": "武技殊影图·断江流·酣浪",
+          "missing": false
         },
         {
           "school": "苍云",
           "shortName": "绝刀·烁羽",
           "itemName": "武技殊影图·绝刀·烁羽",
-          "itemId": null,
-          "iconId": null,
-          "jx3boxName": null,
-          "missing": true
+          "itemId": "5_87688",
+          "iconId": 27647,
+          "jx3boxName": "武技殊影图·绝刀·烁羽",
+          "missing": false
         },
         {
           "school": "长歌",
           "shortName": "云生结海·天野境",
           "itemName": "武技殊影图·云生结海·天野境",
-          "itemId": null,
-          "iconId": null,
-          "jx3boxName": null,
-          "missing": true
+          "itemId": "5_87681",
+          "iconId": 27667,
+          "jx3boxName": "武技殊影图·云生结海·天野境",
+          "missing": false
         },
         {
           "school": "霸刀",
           "shortName": "碎江天·盘礴",
           "itemName": "武技殊影图·碎江天·盘礴",
-          "itemId": null,
-          "iconId": null,
-          "jx3boxName": null,
-          "missing": true
+          "itemId": "5_87685",
+          "iconId": 27644,
+          "jx3boxName": "武技殊影图·碎江天·盘礴",
+          "missing": false
         },
         {
           "school": "蓬莱",
           "shortName": "海运南冥·沧湍",
           "itemName": "武技殊影图·海运南冥·沧湍",
-          "itemId": null,
-          "iconId": null,
-          "jx3boxName": null,
-          "missing": true
+          "itemId": "5_87686",
+          "iconId": 27657,
+          "jx3boxName": "武技殊影图·海运南冥·沧湍",
+          "missing": false
         },
         {
           "school": "凌雪",
           "shortName": "日月吴钩·燎寂",
           "itemName": "武技殊影图·日月吴钩·燎寂",
-          "itemId": null,
-          "iconId": null,
-          "jx3boxName": null,
-          "missing": true
+          "itemId": "5_87447",
+          "iconId": 27654,
+          "jx3boxName": "武技殊影图·日月吴钩·燎寂",
+          "missing": false
         },
         {
           "school": "衍天",
           "shortName": "巨门北落·辰度",
           "itemName": "武技殊影图·巨门北落·辰度",
-          "itemId": null,
-          "iconId": null,
-          "jx3boxName": null,
-          "missing": true
+          "itemId": "5_87682",
+          "iconId": 27666,
+          "jx3boxName": "武技殊影图·巨门北落·辰度",
+          "missing": false
         },
         {
           "school": "药宗",
           "shortName": "且待时休·鸾息引",
           "itemName": "武技殊影图·且待时休·鸾息引",
-          "itemId": null,
-          "iconId": null,
-          "jx3boxName": null,
-          "missing": true
+          "itemId": "5_87692",
+          "iconId": 27645,
+          "jx3boxName": "武技殊影图·且待时休·鸾息引",
+          "missing": false
         },
         {
           "school": "药宗",
           "shortName": "青川濯莲·玉波吟",
           "itemName": "武技殊影图·青川濯莲·玉波吟",
-          "itemId": null,
-          "iconId": null,
-          "jx3boxName": null,
-          "missing": true
+          "itemId": "5_87693",
+          "iconId": 27646,
+          "jx3boxName": "武技殊影图·青川濯莲·玉波吟",
+          "missing": false
         },
         {
           "school": "刀宗",
           "shortName": "驰风八步·重峦势",
           "itemName": "武技殊影图·驰风八步·重峦势",
-          "itemId": null,
-          "iconId": null,
-          "jx3boxName": null,
-          "missing": true
+          "itemId": "5_87696",
+          "iconId": 27651,
+          "jx3boxName": "武技殊影图·驰风八步·重峦势",
+          "missing": false
         },
         {
           "school": "万灵",
           "shortName": "霖集簇·灿华镝",
           "itemName": "武技殊影图·霖集簇·灿华镝",
-          "itemId": null,
-          "iconId": null,
-          "jx3boxName": null,
-          "missing": true
+          "itemId": "5_87687",
+          "iconId": 27664,
+          "jx3boxName": "武技殊影图·霖集簇·灿华镝",
+          "missing": false
         },
         {
           "school": "段氏",
           "shortName": "破穴·启元",
           "itemName": "武技殊影图·破穴·启元",
-          "itemId": null,
-          "iconId": null,
-          "jx3boxName": null,
-          "missing": true
+          "itemId": "5_87697",
+          "iconId": 27652,
+          "jx3boxName": "武技殊影图·破穴·启元",
+          "missing": false
         }
       ],
-      "itemId": null,
-      "iconId": null,
-      "jx3boxName": null,
-      "missing": true
+      "itemId": "5_87724",
+      "iconId": 12461,
+      "jx3boxName": "武技殊影图·捌",
+      "missing": false
+    },
+    {
+      "name": "武技殊影图·玖",
+      "items": [
+        {
+          "school": "少林",
+          "shortName": "普渡四方·澄照",
+          "itemName": "武技殊影图·普渡四方·澄照",
+          "itemId": "5_91140",
+          "iconId": 29140,
+          "jx3boxName": "武技殊影图·普渡四方·澄照",
+          "missing": false
+        },
+        {
+          "school": "万花",
+          "shortName": "乱洒青荷·扬蕤",
+          "itemName": "武技殊影图·乱洒青荷·扬蕤",
+          "itemId": "5_91153",
+          "iconId": 29144,
+          "jx3boxName": "武技殊影图·乱洒青荷·扬蕤",
+          "missing": false
+        },
+        {
+          "school": "万花",
+          "shortName": "握针·芊眠",
+          "itemName": "武技殊影图·握针·芊眠",
+          "itemId": "5_91152",
+          "iconId": 29145,
+          "jx3boxName": "武技殊影图·握针·芊眠",
+          "missing": false
+        },
+        {
+          "school": "天策",
+          "shortName": "御·归旌",
+          "itemName": "武技殊影图·御·归旌",
+          "itemId": "5_91156",
+          "iconId": 29143,
+          "jx3boxName": "武技殊影图·御·归旌",
+          "missing": false
+        },
+        {
+          "school": "纯阳",
+          "shortName": "破苍穹·神枢",
+          "itemName": "武技殊影图·破苍穹·神枢",
+          "itemId": "5_91148",
+          "iconId": 29130,
+          "jx3boxName": "武技殊影图·破苍穹·神枢",
+          "missing": false
+        },
+        {
+          "school": "纯阳",
+          "shortName": "碎星辰·灵箓",
+          "itemName": "武技殊影图·碎星辰·灵箓",
+          "itemId": "5_91147",
+          "iconId": 29131,
+          "jx3boxName": "武技殊影图·碎星辰·灵箓",
+          "missing": false
+        },
+        {
+          "school": "七秀",
+          "shortName": "玳弦急曲·漪华",
+          "itemName": "武技殊影图·玳弦急曲·漪华",
+          "itemId": "5_91151",
+          "iconId": 29138,
+          "jx3boxName": "武技殊影图·玳弦急曲·漪华",
+          "missing": false
+        },
+        {
+          "school": "七秀",
+          "shortName": "回雪飘摇·心绮",
+          "itemName": "武技殊影图·回雪飘摇·心绮",
+          "itemId": "5_91150",
+          "iconId": 29139,
+          "jx3boxName": "武技殊影图·回雪飘摇·心绮",
+          "missing": false
+        },
+        {
+          "school": "藏剑",
+          "shortName": "泉凝月·吞秋",
+          "itemName": "武技殊影图·泉凝月·吞秋",
+          "itemId": "5_91145",
+          "iconId": 29129,
+          "jx3boxName": "武技殊影图·泉凝月·吞秋",
+          "missing": false
+        },
+        {
+          "school": "五毒",
+          "shortName": "醉舞九天·轻魄",
+          "itemName": "武技殊影图·醉舞九天·轻魄",
+          "itemId": "5_91139",
+          "iconId": 29148,
+          "jx3boxName": "武技殊影图·醉舞九天·轻魄",
+          "missing": false
+        },
+        {
+          "school": "五毒",
+          "shortName": "蛇影·魇睨",
+          "itemName": "武技殊影图·蛇影·魇睨",
+          "itemId": "5_91138",
+          "iconId": 29147,
+          "jx3boxName": "武技殊影图·蛇影·魇睨",
+          "missing": false
+        },
+        {
+          "school": "唐门",
+          "shortName": "暗藏杀机·连霏",
+          "itemName": "武技殊影图·暗藏杀机·连霏",
+          "itemId": "5_91142",
+          "iconId": 29141,
+          "jx3boxName": "武技殊影图·暗藏杀机·连霏",
+          "missing": false
+        },
+        {
+          "school": "唐门",
+          "shortName": "追命箭·幽括",
+          "itemName": "武技殊影图·追命箭·幽括",
+          "itemId": "5_91141",
+          "iconId": 29142,
+          "jx3boxName": "武技殊影图·追命箭·幽括",
+          "missing": false
+        },
+        {
+          "school": "明教",
+          "shortName": "赤日轮·炽裁",
+          "itemName": "武技殊影图·赤日轮·炽裁",
+          "itemId": "5_91160",
+          "iconId": 29136,
+          "jx3boxName": "武技殊影图·赤日轮·炽裁",
+          "missing": false
+        },
+        {
+          "school": "丐帮",
+          "shortName": "蜀犬吠日·饕天",
+          "itemName": "武技殊影图·蜀犬吠日·饕天",
+          "itemId": "5_91146",
+          "iconId": 29134,
+          "jx3boxName": "武技殊影图·蜀犬吠日·饕天",
+          "missing": false
+        },
+        {
+          "school": "苍云",
+          "shortName": "盾猛·镇猊",
+          "itemName": "武技殊影图·盾猛·镇猊",
+          "itemId": "5_91158",
+          "iconId": 29128,
+          "jx3boxName": "武技殊影图·盾猛·镇猊",
+          "missing": false
+        },
+        {
+          "school": "长歌",
+          "shortName": "笑傲光阴·煌荧",
+          "itemName": "武技殊影图·笑傲光阴·煌荧",
+          "itemId": "5_91149",
+          "iconId": 29151,
+          "jx3boxName": "武技殊影图·笑傲光阴·煌荧",
+          "missing": false
+        },
+        {
+          "school": "霸刀",
+          "shortName": "西楚悲歌·摧冽",
+          "itemName": "武技殊影图·西楚悲歌·摧冽",
+          "itemId": "5_91154",
+          "iconId": 29116,
+          "jx3boxName": "武技殊影图·西楚悲歌·摧冽",
+          "missing": false
+        },
+        {
+          "school": "蓬莱",
+          "shortName": "疾电叱羽·涔影",
+          "itemName": "武技殊影图·疾电叱羽·涔影",
+          "itemId": "5_91155",
+          "iconId": 29137,
+          "jx3boxName": "武技殊影图·疾电叱羽·涔影",
+          "missing": false
+        },
+        {
+          "school": "凌雪",
+          "shortName": "骤雨寒江·殷魄",
+          "itemName": "武技殊影图·骤雨寒江·殷魄",
+          "itemId": "5_91143",
+          "iconId": 29135,
+          "jx3boxName": "武技殊影图·骤雨寒江·殷魄",
+          "missing": false
+        },
+        {
+          "school": "衍天",
+          "shortName": "起卦·焉逢",
+          "itemName": "武技殊影图·起卦·焉逢",
+          "itemId": "5_91161",
+          "iconId": 29149,
+          "jx3boxName": "武技殊影图·起卦·焉逢",
+          "missing": false
+        },
+        {
+          "school": "药宗",
+          "shortName": "银光照雪·雪萼",
+          "itemName": "武技殊影图·银光照雪·雪萼",
+          "itemId": "5_91159",
+          "iconId": 29150,
+          "jx3boxName": "武技殊影图·银光照雪·雪萼",
+          "missing": false
+        },
+        {
+          "school": "刀宗",
+          "shortName": "停云势·寒铮",
+          "itemName": "武技殊影图·停云势·寒铮",
+          "itemId": "5_91144",
+          "iconId": 29132,
+          "jx3boxName": "武技殊影图·停云势·寒铮",
+          "missing": false
+        },
+        {
+          "school": "万灵",
+          "shortName": "金乌见坠·丹离",
+          "itemName": "武技殊影图·金乌见坠·丹离",
+          "itemId": "5_91157",
+          "iconId": 29146,
+          "jx3boxName": "武技殊影图·金乌见坠·丹离",
+          "missing": false
+        },
+        {
+          "school": "段氏",
+          "shortName": "月落参横·星麒",
+          "itemName": "武技殊影图·月落参横·星麒",
+          "itemId": "5_91162",
+          "iconId": 29133,
+          "jx3boxName": "武技殊影图·月落参横·星麒",
+          "missing": false
+        }
+      ],
+      "itemId": "5_91780",
+      "iconId": 12461,
+      "jx3boxName": "武技殊影图·玖",
+      "missing": false
     }
   ],
-  "enrichedAt": "2026-07-02T16:14:29.320Z"
+  "enrichedAt": "2026-12-30T05:31:35.922Z"
 }
